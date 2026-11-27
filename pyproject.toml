@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "beta-chip"
+dynamic = ["version"]
+description = "BETA: Binding and Expression Target Analysis (Python 3 port of BETA 1.0.7)"
+readme = "README_PORT.md"
+requires-python = ">=3.9"
+license = {text = "Artistic-2.0"}
+dependencies = ["numpy>=1.20", "scipy>=1.7"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+beta = "beta.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "beta.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+beta = ["data/references/*", "data/templates/*", "misp/*"]
