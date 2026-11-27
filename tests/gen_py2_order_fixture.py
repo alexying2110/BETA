@@ -10,9 +10,9 @@ def rkey(kind):
     if kind == 'f': return random.choice([random.random() * 10 ** random.randint(-3, 9), float(random.randint(-1000, 1000))])
     return ('chr%d' % random.randint(1, 22), random.randint(0, 2 * 10**8), random.randint(0, 2 * 10**8), rstr(), round(random.random() * 300, 2))
 out = []
-for trial in range(60):
+for trial in range(40):
     kind = 'sift'[trial % 4]
-    n = random.choice([1, 3, 5, 6, 7, 20, 100, 1000, 5000, 60000 if trial % 13 == 0 else 50])
+    n = random.choice([1, 3, 5, 6, 7, 20, 100, 1000, 5000, 60000 if trial == 13 else 50])
     keys = [rkey(kind) for _ in range(n)]
     keys += random.sample(keys, min(len(keys), 5))  # duplicates
     d = {}

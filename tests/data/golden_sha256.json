@@ -1,0 +1,23 @@
+{
+ "smoke_basic": {
+  "AR_function_prediction.R": "35ec3cf34760b1c3eb9b030febbedc1f549ec0ce5d4f5bf63e59999924738967",
+  "AR_uptarget.txt": "aaf1802f109f5b8a256c3e5d086879c490432025392d04bfa6b62ba5b8baa91d",
+  "AR_uptarget_associate_peaks.bed": "59d5753fc0fc759e39473093292d5ed098c7749a97d1618b7d65e65a3a47c475"
+ },
+ "smoke_minus": {
+  "AR_targets.txt": "06e974d1b2e1730410c3de3b56c9a6d2b5bd7b25346be370544c037869a179bf",
+  "AR_targets_associated_peaks.txt": "8e686b1579355cdddd5230466d17c206ba4953fd0a0bc3a0e5daa7cbd549fe2b"
+ },
+ "smoke_cuf": {
+  "CUF_downtarget.txt": "9e3d8dddc6abee653d84ffb5b43700c3349a16361ab5f0dfac50330163f6edbb",
+  "CUF_downtarget_associate_peaks.bed": "f2325f1ad323af17e5f896615726fdc68aebd8017b612e040422f14e1eff46bd",
+  "CUF_function_prediction.R": "78b10ea34bbcdcd36cde7dea60e60033e2249f07441c1c7b3e5c49d050d2069b",
+  "CUF_uptarget.txt": "d93f50612cf63170d69946ef81ded343971b28ca7bffa6276364a40282bd30f1",
+  "CUF_uptarget_associate_peaks.bed": "57d164691312b4fbc4c8c78b7d80d168bdce89b3844b11229fd017a71222ca6a"
+ },
+ "smoke_bl": {
+  "ARbl_function_prediction.R": "4191f9dce27f440153553ed181f80548d401e6e90425dd816178ef6a3c5e5c4f",
+  "ARbl_uptarget.txt": "ff749ed081ab799b0976ffa8dbb662a8a6ee2acca3668005aa7974bb230aa81a",
+  "ARbl_uptarget_associate_peaks.bed": "9f4a87a7258e1fd867e048684af0cdc29f12b2b0a68cb117c02eaa5e15be7482"
+ }
+}

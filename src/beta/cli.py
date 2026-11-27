@@ -118,6 +118,7 @@ def _add_common(p: argparse.ArgumentParser, mode: str) -> None:
                    help='use the top N peaks by score (default: 10000)')
     p.add_argument('-q', '--quiet', action='store_true', help='no progress messages')
     if mode == 'minus':
+        p.add_argument('--no-plot', dest='plot', action='store_false', help=argparse.SUPPRESS)
         return
     p.add_argument('-e', '--diff_expr', '--expr', dest='exprfile', metavar='TABLE',
                    help='differential expression table (LIMMA, Cuffdiff, BETA-specific or other)')
@@ -277,12 +278,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             error(str(e))
             status = 1
     return status
-
-
-def legacy_main() -> int:
-    """Entry point installed as ``BETA``."""
-    sys.argv[0] = 'BETA'
-    return main()
 
 
 if __name__ == '__main__':

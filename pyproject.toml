@@ -16,6 +16,7 @@ test = ["pytest"]
 
 [project.scripts]
 beta = "beta.cli:main"
+BETA = "beta.cli:main"  # BETA 1.0.7 name (same file on case-insensitive filesystems)
 
 [tool.setuptools.dynamic]
 version = {attr = "beta.__version__"}
