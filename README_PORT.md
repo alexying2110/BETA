@@ -3,7 +3,7 @@
 BETA (Binding and Expression Target Analysis; Wang et al. 2013, *Nat Protoc* 8:2502) integrates TF ChIP-seq
 peaks with differential expression to predict direct targets and activating/repressive function.
 This fork (`optimize` branch) is a Python 3 port of BETA 1.0.7 whose outputs are **byte-identical**
-to the original (bugs included: `BUGS.md`), and 50–150× faster.
+to the original (bugs included: `BUGS.md`), and 12–100× faster (`bench/RESULTS.md`).
 
 ```bash
 pip install .            # builds the C motif scanner extension; needs numpy, scipy; R only for PDFs
