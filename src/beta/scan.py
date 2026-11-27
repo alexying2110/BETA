@@ -1,22 +1,42 @@
-"""Known-motif scanning with ``misp`` (the original C scanner, vendored in ``beta/misp``)."""
+"""Known-motif scanning with BETA's ``misp`` algorithm, run in-process by the C extension
+:mod:`beta._misp` (``misp/misp_core.c``), multi-threaded over motifs.
+
+Output equals what the original read from ``misp <fa> cistrome.db 0.001 all <prefix>``: for each
+motif (database order, last record excluded as in misp) the "%.2f" max hit score minus the
+threshold for every sequence at least as long as the motif (0 when there is no hit).
+"""
 from __future__ import annotations
 
-import os
-import shutil
-import subprocess
+from typing import Dict, List, Sequence
 
-_HERE = os.path.dirname(os.path.abspath(__file__))
+import numpy as np
 
-
-def _misp_binary() -> str:
-    exe = os.environ.get('BETA_MISP') or shutil.which('misp')
-    if not exe:
-        raise RuntimeError("misp not found (set BETA_MISP)")
-    return exe
+from . import _misp
 
 
-def scan_fasta(fasta: str, db: str, pvalue: float, out_path: str, threads: int = 1) -> None:
-    """Run ``misp <fasta> <db> <p> all <prefix>`` and leave its output at ``out_path``."""
-    prefix = out_path[:-len('_all')] if out_path.endswith('_all') else out_path
-    subprocess.run([_misp_binary(), fasta, db, str(pvalue), 'all', prefix], check=True,
-                   stdout=subprocess.DEVNULL)
+def read_fasta_for_misp(path: str) -> List[bytes]:
+    """Sequences of a FASTA file as kseq (used by misp) reads them: printable characters only."""
+    seqs: List[bytes] = []
+    cur: List[bytes] = []
+    started = False
+    keep = bytes(range(33, 127))
+    with open(path, 'rb') as fh:
+        for line in fh:
+            if line.startswith(b'>'):
+                if started:
+                    seqs.append(b''.join(cur))
+                cur, started = [], True
+            elif started:
+                cur.append(line.translate(None, bytes(set(range(256)) - set(keep))))
+    if started:
+        seqs.append(b''.join(cur))
+    return seqs
+
+
+def scan_sequences(seqs: Sequence[bytes], db: str, pvalue: float = 0.001, threads: int = 1) -> Dict[str, np.ndarray]:
+    """motif ID -> scores (float64 array, one per sequence long enough for the motif)."""
+    names, counts, values, _pcg = _misp.scan(db, list(seqs), pvalue, threads)
+    counts = np.frombuffer(counts, dtype=np.int32)
+    vals = np.frombuffer(values, dtype=np.float64).reshape(len(names), len(seqs)) if len(seqs) else \
+        np.zeros((len(names), 0))
+    return {name.strip(): vals[m, :counts[m]] for m, name in enumerate(names)}

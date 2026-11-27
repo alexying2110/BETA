@@ -20,7 +20,6 @@ import os
 import shutil
 import subprocess
 import zipfile
-from concurrent.futures import ThreadPoolExecutor
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.etree.ElementTree import ElementTree
 
@@ -31,9 +30,9 @@ from .expression import DOWN, UP, BetaError
 from .fasta import GenomeIndex, three_regions, write_regions_fasta
 from .log import info
 from .motif_html_templates import CLUSTER, NONTABLE, SUBTEMPLATE, TABLETITLE, TEMPLATE
-from .motif_stats import middle_vs_flanks, parse_misp_all, two_sided
+from .motif_stats import middle_vs_flanks, two_sided
 from .py2compat import py2_order
-from .scan import scan_fasta
+from .scan import read_fasta_for_misp, scan_sequences
 
 HEADER = 'MotifID\tSpecies\tSymbol\tDNA BindDom\tPSSM\tTscore\tPvalue\n'
 PAIR_HEADER = 'MotifID\tSpecies\tSymbol\tDNA BindDom\\tPSSM\tTscore\tPvalue\n'  # sic: literal "\t"
@@ -120,17 +119,10 @@ def run_motif_analysis(cfg, selected: Sequence[str], groups: List[List[tuple]], 
     # 2. motif scan
     info("run mis to do the known motif scan with cistrome motif database")
     db = resources.ref('references', 'cistrome.db')
-    scores: Dict[Tuple[str, str], Dict[str, List[str]]] = {}
-
-    def _scan(item):
-        flag, loc, fa = item
-        out = os.path.join(scratch, '%s_%s_all' % (flag, loc))
-        scan_fasta(fa, db, 0.001, out, threads=1)
-        return (flag, loc), parse_misp_all(out)
-
-    with ThreadPoolExecutor(max_workers=max(1, cfg.threads)) as ex:
-        for key, val in ex.map(_scan, fastas):
-            scores[key] = val
+    scores = {}
+    for flag, loc, fa in fastas:
+        # the original wrote each FASTA and ran misp on it; we re-read the same file the same way
+        scores[(flag, loc)] = scan_sequences(read_fasta_for_misp(fa), db, 0.001, threads=cfg.threads)
     # 3./4. statistics
     motifinfo = load_motif_db(resources.ref('references', 'cistrome.xml'))
     resultdir = os.path.join(cfg.outdir, 'motifresult')
@@ -154,14 +146,14 @@ def statistical_test(flags: Sequence[str], scores, motifinfo: Dict[str, dict], s
         motifscore: Dict[str, List[List[str]]] = {}
         for loc in ('left', 'middle', 'right'):  # sorted file names: left, middle, right
             for key, vals in scores[(flag, loc)].items():
-                motifscore.setdefault(key, []).extend(vals)
+                motifscore.setdefault(key, []).append(vals)
         motifs = py2_order(motifscore.keys())
         rows, mscore = [], []
         for motif in motifs:
             sp = motifinfo[motif]['species']
             if len(sp) == 1 and sp[0] != species:
                 continue
-            left, middle, right = ([float(v) for v in motifscore[motif][i]] for i in range(3))
+            left, middle, right = motifscore[motif][:3]
             mscore.append(middle)
             t, p = middle_vs_flanks(left, middle, right)
             rows.append(_row(motif, ', '.join(sp), motifinfo[motif], t, p))

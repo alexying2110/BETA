@@ -12,21 +12,23 @@ from __future__ import annotations
 import math
 from typing import Dict, List, Optional, Sequence, Tuple
 
+import numpy as np
 from scipy import stats
 
 
-def _r_mean(x: Sequence[float]) -> float:
-    """R's ``mean``: sum/n refined by mean of residuals (R uses long double; fsum is as accurate)."""
+def _r_mean(x: np.ndarray) -> float:
+    """R's ``mean``: sum/n refined by the mean of the residuals (R accumulates in long double;
+    numpy's pairwise summation is accurate to ~1e-16 relative, far below the 7 printed digits)."""
     n = len(x)
-    s = math.fsum(x) / n
+    s = float(np.sum(x)) / n
     if math.isfinite(s):
-        s += math.fsum(v - s for v in x) / n
+        s += float(np.sum(x - s)) / n
     return s
 
 
-def _r_var(x: Sequence[float], m: float) -> float:
-    n = len(x)
-    return math.fsum((v - m) ** 2 for v in x) / (n - 1)
+def _r_var(x: np.ndarray, m: float) -> float:
+    d = x - m
+    return float(np.dot(d, d)) / (len(x) - 1)
 
 
 class RTestError(Exception):
@@ -35,6 +37,8 @@ class RTestError(Exception):
 
 def welch(x: Sequence[float], y: Sequence[float]) -> Tuple[float, float]:
     """R ``t.test(x, y)`` (Welch): returns (t, df), raising RTestError where R stops."""
+    x = np.asarray(x, dtype=float)
+    y = np.asarray(y, dtype=float)
     nx, ny = len(x), len(y)
     if nx < 2:
         raise RTestError("not enough 'x' observations")
